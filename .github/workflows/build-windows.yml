@@ -1,0 +1,49 @@
+name: Build Windows Application
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Build MSIX Installer
+        run: dart run msix:create --build-windows=false
+
+      - name: Package Portable Windows Build
+        shell: pwsh
+        run: |
+          $releaseDir = "build/windows/x64/runner/Release"
+          Copy-Item "تثبيت_البرنامج.bat" "$releaseDir/" -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$releaseDir/*" -DestinationPath "aychouni-windows-portable.zip" -Force
+          $msix = Get-ChildItem -Path "build/windows" -Filter "*.msix" -Recurse | Select-Object -First 1
+          if ($msix) { Copy-Item $msix.FullName "aychouni.msix" -Force }
+
+      - name: Upload Windows Portable (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: aychouni-windows-portable
+          path: aychouni-windows-portable.zip
+
+      - name: Upload Windows Installer (.msix)
+        uses: actions/upload-artifact@v4
+        with:
+          name: aychouni-windows-msix
+          path: aychouni.msix

@@ -1,0 +1,51 @@
+name: aychouni
+description: "محل العيشوني - نظام إدارة المحل"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  sqflite_common_ffi: ^2.3.4+4
+  sqflite_common: ^2.5.4+5
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  intl: ^0.20.2
+  audioplayers: ^6.4.0
+  window_manager: ^0.5.2
+  screen_retriever: ^0.2.2
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  msix: ^3.16.8
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/audio/
+    - assets/backend.db
+    - assets/app_icon.png
+
+msix_config:
+  display_name: محل العيشوني
+  publisher_display_name: Aychouni
+  identity_name: com.aychouni.app
+  publisher: CN=Aychouni
+  certificate_path: assets/aychouni.pfx
+  certificate_password: 1234
+  msix_version: 1.0.0.0
+  logo_path: assets/app_icon.png
+  architecture: x64
+  capabilities: runFullTrust
+  install_certificate: false
+
